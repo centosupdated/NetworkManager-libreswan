@@ -1,0 +1,129 @@
+diff -urNp NetworkManager-openswan-0.9.8.0-patched/auth-dialog/nm-openswan-auth-dialog.desktop.in.in NetworkManager-openswan-0.9.8.0-current/auth-dialog/nm-openswan-auth-dialog.desktop.in.in
+--- NetworkManager-openswan-0.9.8.0-patched/auth-dialog/nm-openswan-auth-dialog.desktop.in.in	2014-02-27 18:18:50.544483622 -0500
++++ NetworkManager-openswan-0.9.8.0-current/auth-dialog/nm-openswan-auth-dialog.desktop.in.in	2014-02-27 18:18:45.192481416 -0500
+@@ -1,7 +1,7 @@
+ [Desktop Entry]
+ _Name=Network
+ _Comment=Request VPN authentication
+-Exec=@LIBEXECDIR@/nm-openswan-auth-dialog
++Exec=@LIBEXECDIR@/nm-libreswan-auth-dialog
+ Terminal=false
+ Type=Application
+ NoDisplay=true
+diff -urNp NetworkManager-openswan-0.9.8.0-patched/configure.ac NetworkManager-openswan-0.9.8.0-current/configure.ac
+--- NetworkManager-openswan-0.9.8.0-patched/configure.ac	2014-02-27 18:18:50.539483634 -0500
++++ NetworkManager-openswan-0.9.8.0-current/configure.ac	2014-02-27 18:18:45.187481415 -0500
+@@ -50,7 +50,7 @@ if test -n "$ac_macro_dir"; then
+ fi
+ AC_SUBST([ACLOCAL_AMFLAGS])
+ 
+-GETTEXT_PACKAGE=NetworkManager-openswan
++GETTEXT_PACKAGE=NetworkManager-libreswan
+ AC_SUBST(GETTEXT_PACKAGE)
+ AC_DEFINE_UNQUOTED(GETTEXT_PACKAGE,"$GETTEXT_PACKAGE", [Gettext package])
+ 
+diff -urNp NetworkManager-openswan-0.9.8.0-patched/nm-openswan.desktop.in NetworkManager-openswan-0.9.8.0-current/nm-openswan.desktop.in
+--- NetworkManager-openswan-0.9.8.0-patched/nm-openswan.desktop.in	2014-02-27 18:18:50.544483622 -0500
++++ NetworkManager-openswan-0.9.8.0-current/nm-openswan.desktop.in	2014-02-28 13:02:42.477003472 -0500
+@@ -1,8 +1,8 @@
+ [Desktop Entry]
+-_Name=IPsec Based VPN Connection Manager (openswan)
+-_GenericName=IPsec Based VPN Connection Manager (openswan)
++_Name=IPsec Based VPN Connection Manager (libreswan)
++_GenericName=IPsec Based VPN Connection Manager (libreswan)
+ _Comment=Add, Remove, and Edit VPN Connections
+-Exec=nm-vpn-properties --import-service org.freedesktop.NetworkManager.openswan --import-file %f
++Exec=nm-vpn-properties --import-service org.freedesktop.NetworkManager.libreswan --import-file %f
+ Icon=gnome-mime-application-x-openswan-ipsec-vpn-settings
+ Terminal=false
+ Type=Application
+diff -urNp NetworkManager-openswan-0.9.8.0-patched/nm-openswan-service.conf NetworkManager-openswan-0.9.8.0-current/nm-openswan-service.conf
+--- NetworkManager-openswan-0.9.8.0-patched/nm-openswan-service.conf	2014-02-27 18:18:50.544483622 -0500
++++ NetworkManager-openswan-0.9.8.0-current/nm-openswan-service.conf	2014-02-28 13:03:42.093301777 -0500
+@@ -3,12 +3,12 @@
+  "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
+ <busconfig>
+ 	<policy user="root">
+-		<allow own="org.freedesktop.NetworkManager.openswan"/>
+-		<allow send_destination="org.freedesktop.NetworkManager.openswan"/>
++		<allow own="org.freedesktop.NetworkManager.libreswan"/>
++		<allow send_destination="org.freedesktop.NetworkManager.libreswan"/>
+ 	</policy>
+ 	<policy context="default">
+-		<deny own="org.freedesktop.NetworkManager.openswan"/>
+-		<deny send_destination="org.freedesktop.NetworkManager.openswan"/>
++		<deny own="org.freedesktop.NetworkManager.libreswan"/>
++		<deny send_destination="org.freedesktop.NetworkManager.libreswan"/>
+ 	</policy>
+ </busconfig>
+ 
+diff -urNp NetworkManager-openswan-0.9.8.0-patched/nm-openswan-service.name.in NetworkManager-openswan-0.9.8.0-current/nm-openswan-service.name.in
+--- NetworkManager-openswan-0.9.8.0-patched/nm-openswan-service.name.in	2014-02-27 18:18:50.545483624 -0500
++++ NetworkManager-openswan-0.9.8.0-current/nm-openswan-service.name.in	2014-02-28 13:04:00.716345666 -0500
+@@ -1,9 +1,9 @@
+ [VPN Connection]
+-name=openswan
+-service=org.freedesktop.NetworkManager.openswan
+-program=@LIBEXECDIR@/nm-openswan-service
++name=libreswan
++service=org.freedesktop.NetworkManager.libreswan
++program=@LIBEXECDIR@/nm-libreswan-service
+ 
+ [GNOME]
+-auth-dialog=@LIBEXECDIR@/nm-openswan-auth-dialog
+-properties=@PLUGINDIR@/libnm-openswan-properties
++auth-dialog=@LIBEXECDIR@/nm-libreswan-auth-dialog
++properties=@PLUGINDIR@/libnm-libreswan-properties
+ supports-external-ui-mode=true
+diff -urNp NetworkManager-openswan-0.9.8.0-patched/properties/Makefile.am NetworkManager-openswan-0.9.8.0-current/properties/Makefile.am
+--- NetworkManager-openswan-0.9.8.0-patched/properties/Makefile.am	2014-02-27 18:18:50.539483634 -0500
++++ NetworkManager-openswan-0.9.8.0-current/properties/Makefile.am	2014-02-27 18:18:45.188481414 -0500
+@@ -7,7 +7,7 @@ libnm_openswan_properties_la_SOURCES = \
+ 	nm-openswan.c \
+ 	nm-openswan.h
+ 
+-uidir = $(datadir)/gnome-vpn-properties/openswan
++uidir = $(datadir)/gnome-vpn-properties/libreswan
+ ui_DATA = nm-openswan-dialog.ui
+ 
+ libnm_openswan_properties_la_CPPFLAGS = \
+diff -urNp NetworkManager-openswan-0.9.8.0-patched/properties/nm-openswan.c NetworkManager-openswan-0.9.8.0-current/properties/nm-openswan.c
+--- NetworkManager-openswan-0.9.8.0-patched/properties/nm-openswan.c	2014-02-27 18:18:50.539483634 -0500
++++ NetworkManager-openswan-0.9.8.0-current/properties/nm-openswan.c	2014-02-27 18:18:45.188481414 -0500
+@@ -593,7 +593,7 @@ nm_vpn_plugin_ui_widget_interface_new (N
+ 
+ 	priv = OPENSWAN_PLUGIN_UI_WIDGET_GET_PRIVATE (object);
+ 
+-	ui_file = g_strdup_printf ("%s/%s", UIDIR, "nm-openswan-dialog.ui");
++	ui_file = g_strdup_printf ("%s/%s", UIDIR, "nm-libreswan-dialog.ui");
+ 	priv->builder = gtk_builder_new ();
+ 	g_assert (priv->builder);
+ 
+diff -urNp NetworkManager-openswan-0.9.8.0-patched/src/nm-openswan-service.c NetworkManager-openswan-0.9.8.0-current/src/nm-openswan-service.c
+--- NetworkManager-openswan-0.9.8.0-patched/src/nm-openswan-service.c	2014-02-27 18:18:50.541483629 -0500
++++ NetworkManager-openswan-0.9.8.0-current/src/nm-openswan-service.c	2014-02-28 15:35:41.372911257 -0500
+@@ -60,8 +60,6 @@ static const char *openswan_binary_paths
+ 	NULL
+ };
+ 
+-#define NM_OPENSWAN_HELPER_PATH		LIBEXECDIR"/nm-openswan-service-helper"
+-
+ typedef struct {
+ 	const char *name;
+ 	GType type;
+diff -urNp NetworkManager-openswan-0.9.8.0-patched/src/nm-openswan-service.h NetworkManager-openswan-0.9.8.0-current/src/nm-openswan-service.h
+--- NetworkManager-openswan-0.9.8.0-patched/src/nm-openswan-service.h	2014-02-27 18:18:50.541483629 -0500
++++ NetworkManager-openswan-0.9.8.0-current/src/nm-openswan-service.h	2014-02-28 13:02:18.732885458 -0500
+@@ -32,9 +32,9 @@
+ #define NM_IS_OPENSWAN_PLUGIN_CLASS(klass) (G_TYPE_CHECK_CLASS_TYPE ((obj), NM_TYPE_OPENSWAN_PLUGIN))
+ #define NM_OPENSWAN_PLUGIN_GET_CLASS(obj)  (G_TYPE_INSTANCE_GET_CLASS ((obj), NM_TYPE_OPENSWAN_PLUGIN, NMOPENSWANPluginClass))
+ 
+-#define NM_DBUS_SERVICE_OPENSWAN    "org.freedesktop.NetworkManager.openswan"
+-#define NM_DBUS_INTERFACE_OPENSWAN  "org.freedesktop.NetworkManager.openswan"
+-#define NM_DBUS_PATH_OPENSWAN       "/org/freedesktop/NetworkManager/openswan"
++#define NM_DBUS_SERVICE_OPENSWAN    "org.freedesktop.NetworkManager.libreswan"
++#define NM_DBUS_INTERFACE_OPENSWAN  "org.freedesktop.NetworkManager.libreswan"
++#define NM_DBUS_PATH_OPENSWAN       "/org/freedesktop/NetworkManager/libreswan"
+ 
+ #define NM_OPENSWAN_RIGHT  "right"
+ #define NM_OPENSWAN_LEFTID "leftid"
