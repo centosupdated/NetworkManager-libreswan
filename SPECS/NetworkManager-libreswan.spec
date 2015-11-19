@@ -1,57 +1,37 @@
-%define nm_version        1:0.9.8
+%define nm_version        1:0.9.10
 %global realname  openswan
 %global newname   libreswan
 
-%define realversion 0.9.8.0
+%define realversion 1.0.6
 
 Summary:   NetworkManager VPN plug-in for libreswan
 Name:      NetworkManager-%{newname}
-Version:   0.9.8.0
-Release:   5%{?dist}
+Version:   %{realversion}
+Release:   3%{?dist}
 License:   GPLv2+
 Group:     System Environment/Base
-URL:       http://ftp.gnome.org/pub/GNOME/sources/NetworkManager-%{realname}/0.9/
-Source0:   http://ftp.gnome.org/pub/GNOME/sources/NetworkManager-%{realname}/0.9/NetworkManager-%{realname}-%{realversion}.tar.xz
-Patch0:    nm-diff-0980-0984.patch
-Patch1:    0001-NM-openswan-was-missing-support-for-nm-openswan-auth.patch
-Patch2:    0002-Fixed-gtk-label-max-width-issue-by-setting-it-to-35.patch
-Patch3:    0003-Fixed-Networkmanager-and-related-lib-dependencies.patch
-Patch4:    0004-Fixed-gnomekeyring-lib-dependencies.patch
-Patch5:    0005-Fixed-dead-code-based-on-coverity-scan.patch
-Patch6:    0006-Fix-prcoessing-of-nm-openswan-dialog.ui-file-and-add.patch
-Patch7:    0007-openswan-libreswan-does-not-provide-tun0-interface-s.patch
-Patch8:    0008-libreswan-related-fixes-as-some-macros-have-been-mod.patch
-Patch9:    0009-Fixed-an-issue-where-writing-configuration-on-stdin-.patch
-Patch10:   0010-Fixed-more-coverity-scan-issues.patch
-Patch11:   0011-Fixed-the-current-code-as-it-does-not-set-the-defaul.patch
-Patch12:   0012-Fixed-netmask-issue-when-sending-IP-information-to-t.patch
-Patch13:   0013-Fixed-more-libreswan-related-changes.patch
-Patch14:   0014-Fixed-an-issue-where-nm-openswan-service-is-searchin.patch
-Patch15:   0015-Rewrite-pluto-watch-API-which-watches-the-pluto-proc.patch
-Patch16:   0016-Fixed-defaults-values-for-more-parameters-to-help-th.patch
-Patch17:   0017-Fixed-initiation-of-pluto-daemon-by-this-plugin-to-r.patch
-Patch18:   0018-Fixed-various-debug-messages.patch
-Patch19:   0019-Fixed-the-termination-operation-of-pluto-daemon-to-c.patch
-Patch20:   0020-Fixed-an-issue-where-proper-network-stack-is-not-loa.patch
-Patch21:   nm-openswan-1035786-1040924.patch
-Patch22:   nm-1069526.patch
+URL:       http://ftp.gnome.org/pub/GNOME/sources/NetworkManager-%{realname}/1.0/
+Source0:   http://ftp.gnome.org/pub/GNOME/sources/NetworkManager-%{realname}/1.0/NetworkManager-%{realname}-%{realversion}.tar.xz
+Patch0:    nm-1069526.patch
+Patch1:    0001-service-add-vendor-property.patch
+Patch2:    0002-service-ensure-the-daemon-is-running-before-adding-a.patch
+Patch3:    0003-service-don-t-manage-pluto-if-it-s-already-running.patch
+Patch4:    0001-service-don-t-delete-connection-while-it-s-being-upp.patch
+Patch5:    0002-service-watch-for-pty-master-hangups.patch
+Patch6:    0003-service-always-tear-down-the-connection-on-helper-fa.patch
 
 BuildRequires: gtk3-devel
 BuildRequires: dbus-devel
+BuildRequires: libnl3-devel >= 3.2.8
+BuildRequires: libnm-gtk-devel >= 0.9.10
 BuildRequires: NetworkManager-devel
 BuildRequires: NetworkManager-glib-devel
 BuildRequires: NetworkManager-devel       >= %{nm_version}
 BuildRequires: NetworkManager-glib-devel  >= %{nm_version}
-%if 0%{?fedora} > 16 || 0%{?rhel} >= 7
-BuildRequires: libgnome-keyring-devel
-%else
-BuildRequires: gnome-keyring-devel
-%endif
+BuildRequires: libsecret-devel
 BuildRequires: intltool gettext
 
-Requires: NetworkManager   >= %{nm_version}
-Requires: gnome-keyring
-Requires: gtk3
+Requires: NetworkManager >= %{nm_version}
 Requires: dbus
 Requires: libreswan
 Requires: shared-mime-info
@@ -84,22 +64,6 @@ the libreswan server with NetworkManager (GNOME files).
 %patch4 -p1
 %patch5 -p1
 %patch6 -p1
-%patch7 -p1
-%patch8 -p1
-%patch9 -p1
-%patch10 -p1
-%patch11 -p1
-%patch12 -p1
-%patch13 -p1
-%patch14 -p1
-%patch15 -p1
-%patch16 -p1
-%patch17 -p1
-%patch18 -p1
-%patch19 -p1
-%patch20 -p1
-%patch21 -p1
-%patch22 -p1
 
 %build
 autoreconf -f
@@ -146,6 +110,15 @@ rm -rf $RPM_BUILD_ROOT
 
 
 %changelog
+* Mon Oct 26 2015 Lubomir Rintel <lrintel@redhat.com - 1.0.6-3
+- Fix the pty hangup patch (rh #1271973)
+
+* Fri Oct 23 2015 Lubomir Rintel <lrintel@redhat.com - 1.0.6-2
+- Fix recovery after failures (rh #1271973)
+
+* Thu Aug 27 2015 Lubomir Rintel <lrintel@redhat.com - 1.0.6-1
+- Update to a newer upstream release (rh #1243057)
+
 * Fri Feb 28 2014 Avesh Agarwal <avagarwa@redhat.com> - 0.9.8.0-5
 Resolves: rhbz#1069526
 - Rename to NetworkManager-libreswan

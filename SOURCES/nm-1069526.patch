@@ -1,6 +1,29 @@
-diff -urNp NetworkManager-openswan-0.9.8.0-patched/auth-dialog/nm-openswan-auth-dialog.desktop.in.in NetworkManager-openswan-0.9.8.0-current/auth-dialog/nm-openswan-auth-dialog.desktop.in.in
---- NetworkManager-openswan-0.9.8.0-patched/auth-dialog/nm-openswan-auth-dialog.desktop.in.in	2014-02-27 18:18:50.544483622 -0500
-+++ NetworkManager-openswan-0.9.8.0-current/auth-dialog/nm-openswan-auth-dialog.desktop.in.in	2014-02-27 18:18:45.192481416 -0500
+From 9071b5275204c3474894e5e5f7999b462749a6cd Mon Sep 17 00:00:00 2001
+From: Avesh Agarwal <avagarwa@redhat.com>
+Date: Thu, 27 Aug 2015 10:02:30 +0200
+Subject: [PATCH] Rename to NetworkManager-libreswan
+
+[lrintel@redhat.com: Not to be merged upstream, as this also changes the service name to
+org.freedesktop.NetworkManager.libreswan, which breaks compatibility with
+existing VPN configurations and interoperability with newly created
+configurations and upstream plugin!]
+
+https://bugzilla.redhat.com/show_bug.cgi?id=1069526
+---
+ auth-dialog/nm-openswan-auth-dialog.desktop.in.in |  2 +-
+ configure.ac                                      |  2 +-
+ nm-openswan-service.conf                          |  8 ++++----
+ nm-openswan-service.name.in                       | 10 +++++-----
+ properties/Makefile.am                            |  2 +-
+ properties/nm-openswan.c                          |  2 +-
+ src/nm-openswan-service.c                         |  7 -------
+ src/nm-openswan-service.h                         |  6 +++---
+ 8 files changed, 16 insertions(+), 23 deletions(-)
+
+diff --git a/auth-dialog/nm-openswan-auth-dialog.desktop.in.in b/auth-dialog/nm-openswan-auth-dialog.desktop.in.in
+index 9c91b6b..401b2a9 100644
+--- a/auth-dialog/nm-openswan-auth-dialog.desktop.in.in
++++ b/auth-dialog/nm-openswan-auth-dialog.desktop.in.in
 @@ -1,7 +1,7 @@
  [Desktop Entry]
  _Name=Network
@@ -10,10 +33,11 @@ diff -urNp NetworkManager-openswan-0.9.8.0-patched/auth-dialog/nm-openswan-auth-
  Terminal=false
  Type=Application
  NoDisplay=true
-diff -urNp NetworkManager-openswan-0.9.8.0-patched/configure.ac NetworkManager-openswan-0.9.8.0-current/configure.ac
---- NetworkManager-openswan-0.9.8.0-patched/configure.ac	2014-02-27 18:18:50.539483634 -0500
-+++ NetworkManager-openswan-0.9.8.0-current/configure.ac	2014-02-27 18:18:45.187481415 -0500
-@@ -50,7 +50,7 @@ if test -n "$ac_macro_dir"; then
+diff --git a/configure.ac b/configure.ac
+index c4ae01e..d1f06fe 100644
+--- a/configure.ac
++++ b/configure.ac
+@@ -53,7 +53,7 @@ if test -n "$ac_macro_dir"; then
  fi
  AC_SUBST([ACLOCAL_AMFLAGS])
  
@@ -22,24 +46,10 @@ diff -urNp NetworkManager-openswan-0.9.8.0-patched/configure.ac NetworkManager-o
  AC_SUBST(GETTEXT_PACKAGE)
  AC_DEFINE_UNQUOTED(GETTEXT_PACKAGE,"$GETTEXT_PACKAGE", [Gettext package])
  
-diff -urNp NetworkManager-openswan-0.9.8.0-patched/nm-openswan.desktop.in NetworkManager-openswan-0.9.8.0-current/nm-openswan.desktop.in
---- NetworkManager-openswan-0.9.8.0-patched/nm-openswan.desktop.in	2014-02-27 18:18:50.544483622 -0500
-+++ NetworkManager-openswan-0.9.8.0-current/nm-openswan.desktop.in	2014-02-28 13:02:42.477003472 -0500
-@@ -1,8 +1,8 @@
- [Desktop Entry]
--_Name=IPsec Based VPN Connection Manager (openswan)
--_GenericName=IPsec Based VPN Connection Manager (openswan)
-+_Name=IPsec Based VPN Connection Manager (libreswan)
-+_GenericName=IPsec Based VPN Connection Manager (libreswan)
- _Comment=Add, Remove, and Edit VPN Connections
--Exec=nm-vpn-properties --import-service org.freedesktop.NetworkManager.openswan --import-file %f
-+Exec=nm-vpn-properties --import-service org.freedesktop.NetworkManager.libreswan --import-file %f
- Icon=gnome-mime-application-x-openswan-ipsec-vpn-settings
- Terminal=false
- Type=Application
-diff -urNp NetworkManager-openswan-0.9.8.0-patched/nm-openswan-service.conf NetworkManager-openswan-0.9.8.0-current/nm-openswan-service.conf
---- NetworkManager-openswan-0.9.8.0-patched/nm-openswan-service.conf	2014-02-27 18:18:50.544483622 -0500
-+++ NetworkManager-openswan-0.9.8.0-current/nm-openswan-service.conf	2014-02-28 13:03:42.093301777 -0500
+diff --git a/nm-openswan-service.conf b/nm-openswan-service.conf
+index 1e2ba06..b5cecc6 100644
+--- a/nm-openswan-service.conf
++++ b/nm-openswan-service.conf
 @@ -3,12 +3,12 @@
   "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
  <busconfig>
@@ -57,10 +67,11 @@ diff -urNp NetworkManager-openswan-0.9.8.0-patched/nm-openswan-service.conf Netw
  	</policy>
  </busconfig>
  
-diff -urNp NetworkManager-openswan-0.9.8.0-patched/nm-openswan-service.name.in NetworkManager-openswan-0.9.8.0-current/nm-openswan-service.name.in
---- NetworkManager-openswan-0.9.8.0-patched/nm-openswan-service.name.in	2014-02-27 18:18:50.545483624 -0500
-+++ NetworkManager-openswan-0.9.8.0-current/nm-openswan-service.name.in	2014-02-28 13:04:00.716345666 -0500
-@@ -1,9 +1,9 @@
+diff --git a/nm-openswan-service.name.in b/nm-openswan-service.name.in
+index 6607c12..8e6fbe0 100644
+--- a/nm-openswan-service.name.in
++++ b/nm-openswan-service.name.in
+@@ -1,10 +1,10 @@
  [VPN Connection]
 -name=openswan
 -service=org.freedesktop.NetworkManager.openswan
@@ -75,22 +86,25 @@ diff -urNp NetworkManager-openswan-0.9.8.0-patched/nm-openswan-service.name.in N
 +auth-dialog=@LIBEXECDIR@/nm-libreswan-auth-dialog
 +properties=@PLUGINDIR@/libnm-libreswan-properties
  supports-external-ui-mode=true
-diff -urNp NetworkManager-openswan-0.9.8.0-patched/properties/Makefile.am NetworkManager-openswan-0.9.8.0-current/properties/Makefile.am
---- NetworkManager-openswan-0.9.8.0-patched/properties/Makefile.am	2014-02-27 18:18:50.539483634 -0500
-+++ NetworkManager-openswan-0.9.8.0-current/properties/Makefile.am	2014-02-27 18:18:45.188481414 -0500
-@@ -7,7 +7,7 @@ libnm_openswan_properties_la_SOURCES = \
- 	nm-openswan.c \
- 	nm-openswan.h
+ supports-hints=true
+diff --git a/properties/Makefile.am b/properties/Makefile.am
+index 214f478..f139f53 100644
+--- a/properties/Makefile.am
++++ b/properties/Makefile.am
+@@ -24,7 +24,7 @@ libnm_openswan_properties_la_LIBADD = \
+ libnm_openswan_properties_la_LDFLAGS = \
+         -avoid-version
  
 -uidir = $(datadir)/gnome-vpn-properties/openswan
 +uidir = $(datadir)/gnome-vpn-properties/libreswan
  ui_DATA = nm-openswan-dialog.ui
  
- libnm_openswan_properties_la_CPPFLAGS = \
-diff -urNp NetworkManager-openswan-0.9.8.0-patched/properties/nm-openswan.c NetworkManager-openswan-0.9.8.0-current/properties/nm-openswan.c
---- NetworkManager-openswan-0.9.8.0-patched/properties/nm-openswan.c	2014-02-27 18:18:50.539483634 -0500
-+++ NetworkManager-openswan-0.9.8.0-current/properties/nm-openswan.c	2014-02-27 18:18:45.188481414 -0500
-@@ -593,7 +593,7 @@ nm_vpn_plugin_ui_widget_interface_new (N
+ CLEANFILES = *.bak *~
+diff --git a/properties/nm-openswan.c b/properties/nm-openswan.c
+index f9687ed..0ea5e82 100644
+--- a/properties/nm-openswan.c
++++ b/properties/nm-openswan.c
+@@ -591,7 +591,7 @@ nm_vpn_plugin_ui_widget_interface_new (NMConnection *connection, GError **error)
  
  	priv = OPENSWAN_PLUGIN_UI_WIDGET_GET_PRIVATE (object);
  
@@ -99,24 +113,31 @@ diff -urNp NetworkManager-openswan-0.9.8.0-patched/properties/nm-openswan.c Netw
  	priv->builder = gtk_builder_new ();
  	g_assert (priv->builder);
  
-diff -urNp NetworkManager-openswan-0.9.8.0-patched/src/nm-openswan-service.c NetworkManager-openswan-0.9.8.0-current/src/nm-openswan-service.c
---- NetworkManager-openswan-0.9.8.0-patched/src/nm-openswan-service.c	2014-02-27 18:18:50.541483629 -0500
-+++ NetworkManager-openswan-0.9.8.0-current/src/nm-openswan-service.c	2014-02-28 15:35:41.372911257 -0500
-@@ -60,8 +60,6 @@ static const char *openswan_binary_paths
- 	NULL
- };
+diff --git a/src/nm-openswan-service.c b/src/nm-openswan-service.c
+index f44dad1..9089692 100644
+--- a/src/nm-openswan-service.c
++++ b/src/nm-openswan-service.c
+@@ -103,13 +103,6 @@ typedef struct {
  
+ #define NM_OPENSWAN_PLUGIN_GET_PRIVATE(o) (G_TYPE_INSTANCE_GET_PRIVATE ((o), NM_TYPE_OPENSWAN_PLUGIN, NMOpenSwanPluginPrivate))
+ 
+-/* NOTE: the helper is currently called explicitly by the ipsec up/down
+- * script /usr/libexec/ipsec/_updown.netkey when the configuration contains
+- * "nm_configured=yes".  Eventually we want to somehow pass the helper
+- * directly to pluto/whack with the --updown option.
+- */
 -#define NM_OPENSWAN_HELPER_PATH		LIBEXECDIR"/nm-openswan-service-helper"
 -
- typedef struct {
- 	const char *name;
- 	GType type;
-diff -urNp NetworkManager-openswan-0.9.8.0-patched/src/nm-openswan-service.h NetworkManager-openswan-0.9.8.0-current/src/nm-openswan-service.h
---- NetworkManager-openswan-0.9.8.0-patched/src/nm-openswan-service.h	2014-02-27 18:18:50.541483629 -0500
-+++ NetworkManager-openswan-0.9.8.0-current/src/nm-openswan-service.h	2014-02-28 13:02:18.732885458 -0500
-@@ -32,9 +32,9 @@
- #define NM_IS_OPENSWAN_PLUGIN_CLASS(klass) (G_TYPE_CHECK_CLASS_TYPE ((obj), NM_TYPE_OPENSWAN_PLUGIN))
- #define NM_OPENSWAN_PLUGIN_GET_CLASS(obj)  (G_TYPE_INSTANCE_GET_CLASS ((obj), NM_TYPE_OPENSWAN_PLUGIN, NMOPENSWANPluginClass))
+ #define DEBUG(...) \
+     G_STMT_START { \
+         if (debug) { \
+diff --git a/src/nm-openswan-service.h b/src/nm-openswan-service.h
+index fed9b7c..76ca8ee 100644
+--- a/src/nm-openswan-service.h
++++ b/src/nm-openswan-service.h
+@@ -24,9 +24,9 @@
+ #include <glib.h>
+ #include <glib-object.h>
  
 -#define NM_DBUS_SERVICE_OPENSWAN    "org.freedesktop.NetworkManager.openswan"
 -#define NM_DBUS_INTERFACE_OPENSWAN  "org.freedesktop.NetworkManager.openswan"
@@ -127,3 +148,6 @@ diff -urNp NetworkManager-openswan-0.9.8.0-patched/src/nm-openswan-service.h Net
  
  #define NM_OPENSWAN_RIGHT  "right"
  #define NM_OPENSWAN_LEFTID "leftid"
+-- 
+2.4.3
+
