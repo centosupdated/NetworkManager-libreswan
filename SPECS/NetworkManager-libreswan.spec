@@ -1,42 +1,33 @@
-%define nm_version        1:0.9.10
-%global realname  openswan
-%global newname   libreswan
+%global nm_version        1:1.2.0
+%global nma_version       1.2.0
 
-%define realversion 1.0.6
-
-Summary:   NetworkManager VPN plug-in for libreswan
-Name:      NetworkManager-%{newname}
-Version:   %{realversion}
-Release:   3%{?dist}
+Summary:   NetworkManager VPN plug-in for IPsec VPN
+Name:      NetworkManager-libreswan
+Version:   1.2.4
+Release:   1%{?dist}
 License:   GPLv2+
+URL:       http://www.gnome.org/projects/NetworkManager/
 Group:     System Environment/Base
-URL:       http://ftp.gnome.org/pub/GNOME/sources/NetworkManager-%{realname}/1.0/
-Source0:   http://ftp.gnome.org/pub/GNOME/sources/NetworkManager-%{realname}/1.0/NetworkManager-%{realname}-%{realversion}.tar.xz
-Patch0:    nm-1069526.patch
-Patch1:    0001-service-add-vendor-property.patch
-Patch2:    0002-service-ensure-the-daemon-is-running-before-adding-a.patch
-Patch3:    0003-service-don-t-manage-pluto-if-it-s-already-running.patch
-Patch4:    0001-service-don-t-delete-connection-while-it-s-being-upp.patch
-Patch5:    0002-service-watch-for-pty-master-hangups.patch
-Patch6:    0003-service-always-tear-down-the-connection-on-helper-fa.patch
+Source0:   https://download.gnome.org/sources/NetworkManager-libreswan/1.2/%{name}-%{version}.tar.xz
 
 BuildRequires: gtk3-devel
-BuildRequires: dbus-devel
-BuildRequires: libnl3-devel >= 3.2.8
-BuildRequires: libnm-gtk-devel >= 0.9.10
-BuildRequires: NetworkManager-devel
-BuildRequires: NetworkManager-glib-devel
-BuildRequires: NetworkManager-devel       >= %{nm_version}
-BuildRequires: NetworkManager-glib-devel  >= %{nm_version}
+BuildRequires: libnl3-devel
+BuildRequires: NetworkManager-devel >= %{nm_version}
+BuildRequires: NetworkManager-glib-devel >= %{nm_version}
+BuildRequires: NetworkManager-libnm-devel >= %{nm_version}
+BuildRequires: libnm-gtk-devel >= %{nma_version}
+BuildRequires: libnma-devel >= %{nma_version}
 BuildRequires: libsecret-devel
 BuildRequires: intltool gettext
 
 Requires: NetworkManager >= %{nm_version}
 Requires: dbus
-Requires: libreswan
-Requires: shared-mime-info
+Requires: /usr/sbin/ipsec
 
-%global _privatelibs libnm-%{newname}-properties[.]so.*
+Provides: NetworkManager-openswan = %{version}-%{release}
+Obsoletes: NetworkManager-openswan < %{version}-%{release}
+
+%global _privatelibs libnm-libreswan-properties[.]so.*
 %global __provides_exclude ^(%{_privatelibs})$
 %global __requires_exclude ^(%{_privatelibs})$
 
@@ -44,44 +35,33 @@ Requires: shared-mime-info
 This package contains software for integrating the libreswan VPN software
 with NetworkManager and the GNOME desktop
 
-%package -n NetworkManager-%{newname}-gnome
+%package -n NetworkManager-libreswan-gnome
 Summary: NetworkManager VPN plugin for libreswan - GNOME files
 Group:   System Environment/Base
 
-Requires: NetworkManager-%{newname} = %{version}-%{release}
-Requires: nm-connection-editor
+Requires: %{name}%{?_isa} = %{version}-%{release}
+Requires: shared-mime-info
 
-%description -n NetworkManager-%{newname}-gnome
+Provides: NetworkManager-openswan-gnome = %{version}-%{release}
+Obsoletes: NetworkManager-openswan-gnome < %{version}-%{release}
+
+%description -n NetworkManager-libreswan-gnome
 This package contains software for integrating VPN capabilities with
 the libreswan server with NetworkManager (GNOME files).
 
 %prep
-%setup -q  -n NetworkManager-%{realname}-%{realversion}
-%patch0 -p1
-%patch1 -p1
-%patch2 -p1
-%patch3 -p1
-%patch4 -p1
-%patch5 -p1
-%patch6 -p1
+%setup -q
 
 %build
-autoreconf -f
-%configure --disable-static --enable-more-warnings=yes
+%configure \
+        --disable-static \
+        --enable-more-warnings=yes \
+        --with-dist-version=%{version}-%{release}
 make %{?_smp_mflags}
 
 %install
-make install DESTDIR=$RPM_BUILD_ROOT
+make install DESTDIR=%{buildroot}
 rm -f %{buildroot}%{_libdir}/NetworkManager/lib*.la
-rm -f %{buildroot}%{_libdir}/NetworkManager/lib*.a
-mv %{buildroot}%{_libexecdir}/nm-%{realname}-auth-dialog %{buildroot}%{_libexecdir}/nm-%{newname}-auth-dialog
-mv %{buildroot}%{_sysconfdir}/dbus-1/system.d/nm-%{realname}-service.conf %{buildroot}%{_sysconfdir}/dbus-1/system.d/nm-%{newname}-service.conf
-mv %{buildroot}%{_sysconfdir}/NetworkManager/VPN/nm-%{realname}-service.name %{buildroot}%{_sysconfdir}/NetworkManager/VPN/nm-%{newname}-service.name
-mv %{buildroot}%{_libexecdir}/nm-%{realname}-service %{buildroot}%{_libexecdir}/nm-%{newname}-service
-mv %{buildroot}%{_libexecdir}/nm-%{realname}-service-helper  %{buildroot}%{_libexecdir}/nm-%{newname}-service-helper
-rm %{buildroot}%{_datadir}/applications/nm-%{realname}-auth-dialog.desktop
-mv %{buildroot}%{_datadir}/gnome-vpn-properties/%{newname}/nm-%{realname}-dialog.ui %{buildroot}%{_datadir}/gnome-vpn-properties/%{newname}/nm-%{newname}-dialog.ui
-mv %{buildroot}%{_libdir}/NetworkManager/libnm-%{realname}-properties.so %{buildroot}%{_libdir}/NetworkManager/libnm-%{newname}-properties.so
 
 %find_lang %{name}
 
@@ -91,32 +71,48 @@ update-desktop-database &> /dev/null || :
 %postun
 update-desktop-database &> /dev/null || :
 
-%clean
-rm -rf $RPM_BUILD_ROOT
-
 %files -f %{name}.lang
-%doc AUTHORS ChangeLog COPYING
-%attr(755,root,root) %{_libexecdir}/nm-%{newname}-auth-dialog
-%config(noreplace) %attr(644,root,root) %{_sysconfdir}/dbus-1/system.d/nm-%{newname}-service.conf
-%config(noreplace) %attr(644,root,root) %{_sysconfdir}/NetworkManager/VPN/nm-%{newname}-service.name
-%attr(755,root,root) %{_libexecdir}/nm-%{newname}-service
-%attr(755,root,root) %{_libexecdir}/nm-%{newname}-service-helper
+%{_libdir}/NetworkManager/libnm-vpn-plugin-libreswan.so
+%{_sysconfdir}/dbus-1/system.d/nm-libreswan-service.conf
+%{_prefix}/lib/NetworkManager/VPN/nm-libreswan-service.name
+%{_libexecdir}/nm-libreswan-service
+%{_libexecdir}/nm-libreswan-service-helper
+%doc AUTHORS ChangeLog NEWS
+%license COPYING
 
-%files -n NetworkManager-%{newname}-gnome
-%doc AUTHORS ChangeLog COPYING
-%attr(755,root,root) %{_libdir}/NetworkManager/libnm-%{newname}-properties.so
-%attr(755,root,root) %dir %{_datadir}/gnome-vpn-properties/%{newname}
-%{_datadir}/gnome-vpn-properties/%{newname}/nm-%{newname}-dialog.ui
+%files -n NetworkManager-libreswan-gnome
+%{_libexecdir}/nm-libreswan-auth-dialog
+%{_libdir}/NetworkManager/libnm-*-properties.so
+%{_libdir}/NetworkManager/libnm-vpn-plugin-libreswan-editor.so
+%dir %{_datadir}/gnome-vpn-properties/libreswan
+%{_datadir}/gnome-vpn-properties/libreswan/nm-libreswan-dialog.ui
+%{_sysconfdir}/NetworkManager/VPN/nm-libreswan-service.name
+%{_datadir}/appdata/network-manager-libreswan.metainfo.xml
 
 
 %changelog
-* Mon Oct 26 2015 Lubomir Rintel <lrintel@redhat.com - 1.0.6-3
+* Thu Jun 30 2016 Thomas Haller <thaller@redhat.com> - 1.2.4-1
+- Update to 1.2.4 release
+- Move base VPN plugin library to base libreswan package
+- Don't require nm-connection-editor anymore
+
+* Wed Apr 27 2016 Lubomir Rintel <lkundrak@v3.sk> - 1.2.0-1
+- Update to 1.2.0 release
+
+* Wed Mar 30 2016 Lubomir Rintel <lrintel@redhat.com> - 1.2.0-0.1.beta3
+- Update to 1.2-beta3:
+- Added support for main exchange type (rh #1292912)
+- A device libreswan is unable listen on no longer aborts connection (rh #1285367)
+- Added import/export support (rh #1129878)
+- Replace NetworkManager-openswan (rh #1264552)
+
+* Mon Oct 26 2015 Lubomir Rintel <lrintel@redhat.com> - 1.0.6-3
 - Fix the pty hangup patch (rh #1271973)
 
-* Fri Oct 23 2015 Lubomir Rintel <lrintel@redhat.com - 1.0.6-2
+* Fri Oct 23 2015 Lubomir Rintel <lrintel@redhat.com> - 1.0.6-2
 - Fix recovery after failures (rh #1271973)
 
-* Thu Aug 27 2015 Lubomir Rintel <lrintel@redhat.com - 1.0.6-1
+* Thu Aug 27 2015 Lubomir Rintel <lrintel@redhat.com> - 1.0.6-1
 - Update to a newer upstream release (rh #1243057)
 
 * Fri Feb 28 2014 Avesh Agarwal <avagarwa@redhat.com> - 0.9.8.0-5
