@@ -4,11 +4,13 @@
 Summary:   NetworkManager VPN plug-in for IPsec VPN
 Name:      NetworkManager-libreswan
 Version:   1.2.4
-Release:   1%{?dist}
+Release:   2%{?dist}
 License:   GPLv2+
 URL:       http://www.gnome.org/projects/NetworkManager/
 Group:     System Environment/Base
 Source0:   https://download.gnome.org/sources/NetworkManager-libreswan/1.2/%{name}-%{version}.tar.xz
+
+Patch0:    0001-translations-rh1383163.patch
 
 BuildRequires: gtk3-devel
 BuildRequires: libnl3-devel
@@ -51,6 +53,7 @@ the libreswan server with NetworkManager (GNOME files).
 
 %prep
 %setup -q
+%patch0 -p1
 
 %build
 %configure \
@@ -91,6 +94,9 @@ update-desktop-database &> /dev/null || :
 
 
 %changelog
+* Mon May 29 2017 Lubomir Rintel <lrintel@redhat.com> - 1.2.4-2
+- po: update Japanese translation (rh #1383163)
+
 * Thu Jun 30 2016 Thomas Haller <thaller@redhat.com> - 1.2.4-1
 - Update to 1.2.4 release
 - Move base VPN plugin library to base libreswan package
