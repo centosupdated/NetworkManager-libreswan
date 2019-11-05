@@ -11,12 +11,13 @@
 Summary:   NetworkManager VPN plug-in for IPsec VPN
 Name:      NetworkManager-libreswan
 Version:   1.2.10
-Release:   3%{?dist}
+Release:   4%{?dist}
 License:   GPLv2+
 URL:       http://www.gnome.org/projects/NetworkManager/
 Group:     System Environment/Base
 Source0:   https://download.gnome.org/sources/NetworkManager-libreswan/1.2/%{name}-%{version}.tar.xz
 Patch0:    0001-po-import-translations-from-Red-Hat-translators.patch
+Patch1:    0002-properties-set-advanced-dialog-modal.patch
 
 BuildRequires: gtk3-devel
 BuildRequires: libnl3-devel
@@ -108,6 +109,9 @@ update-desktop-database &> /dev/null || :
 %endif
 
 %changelog
+* Tue Jul  9 2019 Francesco Giudici <fgiudici@redhat.com> - 1.2.10-4
+- Fix Gnome IPsec advanced options dialog (rh #1697329)
+
 * Mon Dec 10 2018 Lubomir Rintel <lkundrak@v3.sk> - 1.2.10-3
 - Update the translations (rh #1608329)
 
